@@ -35,7 +35,7 @@ export default function ProfilePage() {
       <div className="flex-1 bg-white rounded-t-3xl px-6 pt-8 pb-12">
         {/* Avatar section */}
         <div className="flex flex-col items-center mb-8">
-          <StaffAvatar nickname={nickname || 'E'} photoUrl={null} size="lg" />
+          <StaffAvatar nickname={nickname || 'E'} photoUrl={null} size={112} />
           <button className="text-[#d4a017] text-sm mt-3 font-medium hover:underline">
             写真をアップロード
           </button>

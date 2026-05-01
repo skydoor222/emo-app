@@ -2,15 +2,22 @@
 
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
-import { MOCK_STAFF, MOCK_STORE } from '@/lib/mock-data'
+import Link from 'next/link'
+import { MOCK_STAFF, MOCK_STORE, STAFF_VISUAL } from '@/lib/mock-data'
 import { StaffAvatar } from '@/components/emo/StaffAvatar'
-import { formatJPY } from '@/lib/utils'
+
+const METHODS = [
+  { id: 'apple', label: 'Apple Pay', icon: '🍎', bg: '#000', color: '#FFF' },
+  { id: 'google', label: 'Google Pay', icon: 'G', bg: '#FFF', color: '#1C1814' },
+  { id: 'card', label: 'クレジットカード', icon: '▤', bg: '#F5F0EB', color: '#1C1814' },
+]
 
 function PayContent() {
   const params = useParams()
   const searchParams = useSearchParams()
   const router = useRouter()
-  const [processing, setProcessing] = useState(false)
+  const [payMethod, setPayMethod] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
 
   const storeCode = params.storeCode as string
   const staffId = params.staffId as string
@@ -19,90 +26,84 @@ function PayContent() {
 
   const staff = MOCK_STAFF.find((s) => s.id === staffId) ?? MOCK_STAFF[0]
   const store = MOCK_STORE
+  const visual = STAFF_VISUAL[staff.id] ?? { emoji: undefined, color: '#E8C4A0' }
 
-  function handlePay() {
-    setProcessing(true)
-    // MVP: モック決済 — 1.5秒後に完了画面へ
+  function handlePay(method: string) {
+    setPayMethod(method)
+    setLoading(true)
     setTimeout(() => {
-      router.push(`/s/${storeCode}/done?nickname=${encodeURIComponent(staff.nickname)}&amount=${amount}`)
-    }, 1500)
+      router.push(`/s/${storeCode}/done?nickname=${encodeURIComponent(staff.nickname)}&amount=${amount}&message=${encodeURIComponent(message)}`)
+    }, 1800)
   }
 
   return (
-    <main className="min-h-screen bg-[#1a2744] flex flex-col">
-      <button
-        onClick={() => router.back()}
-        className="text-white/60 text-sm px-6 pt-6 self-start hover:text-white transition-colors"
-      >
-        ← 戻る
-      </button>
-
-      <div className="flex flex-col items-center pt-6 pb-8 px-6">
-        <StaffAvatar nickname={staff.nickname} photoUrl={staff.photo_url} size="md" />
-        <h2 className="text-white text-xl font-bold mt-3">{staff.nickname} さんへ</h2>
-        <p className="text-[#f5c842]/70 text-sm">{store.name}</p>
+    <main style={{ minHeight: '100svh', background: '#FAFAF8', display: 'flex', flexDirection: 'column' }}>
+      {/* Header */}
+      <div style={{ padding: '16px 20px 12px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #E8E2DA' }}>
+        <Link href={`/s/${storeCode}/staff/${staffId}`} style={{
+          background: '#F5F0EB', width: 36, height: 36, borderRadius: '50%',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 18, color: '#1C1814', textDecoration: 'none', flexShrink: 0,
+        }}>←</Link>
+        <h2 style={{ fontSize: 17, fontWeight: 700, color: '#1C1814', fontFamily: 'var(--font-noto)' }}>
+          お支払い方法
+        </h2>
       </div>
 
-      <div className="flex-1 bg-white rounded-t-3xl px-6 pt-6 pb-10">
-        {/* Tip summary */}
-        <div className="bg-[#1a2744]/5 rounded-2xl p-5 mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <span className="text-[#1a2744]/60 text-sm">チップ金額</span>
-            <span className="text-[#1a2744] font-bold text-2xl">{formatJPY(amount)}</span>
+      <div style={{ flex: 1, padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {/* Summary card */}
+        <div style={{ padding: '16px', background: '#F5F0EB', borderRadius: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
+          <StaffAvatar nickname={staff.nickname} emoji={visual.emoji} color={visual.color} size={44} />
+          <div style={{ flex: 1 }}>
+            <p style={{ fontSize: 13, color: '#7A6F66' }}>送り先</p>
+            <p style={{ fontSize: 16, fontWeight: 700, color: '#1C1814' }}>{staff.nickname}</p>
+            {message && (
+              <p style={{ fontSize: 12, color: '#7A6F66', marginTop: 2, fontStyle: 'italic' }}>「{message}」</p>
+            )}
           </div>
-          {message && (
-            <div className="border-t border-[#1a2744]/10 pt-3">
-              <span className="text-[#1a2744]/60 text-sm block mb-1">メッセージ</span>
-              <span className="text-[#1a2744] text-sm">「{message}」</span>
-            </div>
-          )}
+          <span style={{ fontSize: 22, fontWeight: 800, color: '#1C1814', fontFamily: 'var(--font-dm-sans)' }}>
+            ¥{amount.toLocaleString()}
+          </span>
         </div>
 
-        {/* Payment methods - MVP mock */}
-        <h3 className="text-[#1a2744] font-bold text-lg mb-3">お支払い方法</h3>
-        <div className="space-y-3 mb-6">
-          <div className="border-2 border-[#d4a017] rounded-2xl p-4 flex items-center gap-3 bg-[#d4a017]/5">
-            <div className="w-8 h-5 bg-gradient-to-r from-blue-600 to-blue-400 rounded-sm" />
-            <span className="text-[#1a2744] font-medium">クレジットカード</span>
-            <span className="ml-auto text-[#d4a017] text-xs font-bold">選択中</span>
-          </div>
-          <div className="border-2 border-[#e8e0d0] rounded-2xl p-4 flex items-center gap-3 opacity-50">
-            <div className="w-8 h-5 bg-black rounded-sm flex items-center justify-center">
-              <span className="text-white text-[8px] font-bold">Pay</span>
-            </div>
-            <span className="text-[#1a2744] font-medium">Apple Pay</span>
-            <span className="ml-auto text-[#1a2744]/40 text-xs">準備中</span>
-          </div>
-        </div>
-
-        {/* Card input placeholder */}
-        <div className="bg-[#1a2744]/5 rounded-2xl p-4 mb-6 space-y-3">
-          <div className="bg-white border-2 border-[#e8e0d0] rounded-xl px-4 py-3 text-[#1a2744]/40 text-sm">
-            カード番号
-          </div>
-          <div className="flex gap-3">
-            <div className="flex-1 bg-white border-2 border-[#e8e0d0] rounded-xl px-4 py-3 text-[#1a2744]/40 text-sm">
-              有効期限
-            </div>
-            <div className="flex-1 bg-white border-2 border-[#e8e0d0] rounded-xl px-4 py-3 text-[#1a2744]/40 text-sm">
-              CVC
-            </div>
-          </div>
-          <p className="text-[#1a2744]/40 text-xs text-center">
-            ※ MVPデモのため実際の決済は発生しません
+        {/* Payment methods */}
+        <div>
+          <p style={{ fontSize: 12, color: '#7A6F66', marginBottom: 10, letterSpacing: '0.08em', fontFamily: 'var(--font-dm-sans)' }}>
+            支払い方法を選ぶ
           </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {METHODS.map((m) => (
+              <button key={m.id} onClick={() => handlePay(m.id)} disabled={loading} style={{
+                padding: '16px',
+                background: payMethod === m.id && loading ? '#F5F0EB' : '#FFFFFF',
+                border: `1.5px solid ${payMethod === m.id ? 'oklch(62% 0.18 42)' : '#E8E2DA'}`,
+                borderRadius: 14, cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: 14,
+                transition: 'all 0.15s ease',
+              }}>
+                <div style={{
+                  width: 38, height: 38, borderRadius: 10,
+                  background: m.bg, border: '1px solid #E8E2DA',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: m.id === 'apple' ? 18 : 16,
+                  color: m.color, fontWeight: 700,
+                }}>
+                  {m.icon}
+                </div>
+                <span style={{ fontSize: 15, fontWeight: 500, color: '#1C1814', fontFamily: 'var(--font-noto)' }}>
+                  {m.label}
+                </span>
+                {payMethod === m.id && loading && (
+                  <span style={{ marginLeft: 'auto', fontSize: 13, color: '#7A6F66' }}>処理中...</span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <button
-          onClick={handlePay}
-          disabled={processing}
-          className="w-full bg-gradient-to-r from-[#d4a017] to-[#f5c842] text-[#1a2744] font-bold py-5 rounded-2xl text-xl shadow-lg disabled:opacity-60 hover:opacity-90 transition-all"
-        >
-          {processing ? '処理中…' : `${formatJPY(amount)} を送る`}
-        </button>
-
-        <p className="text-center text-[#1a2744]/40 text-xs mt-4">
-          🔒 銀行レベルの暗号化で保護されています
+        <p style={{ fontSize: 11, color: '#7A6F66', textAlign: 'center', lineHeight: 1.6 }}>
+          決済はStripeにより保護されています。<br />
+          チップは手数料を除いてスタッフに全額届きます。
         </p>
       </div>
     </main>

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MOCK_STAFF, MOCK_STORE } from '@/lib/mock-data'
+import { MOCK_STAFF, MOCK_STORE, STAFF_VISUAL } from '@/lib/mock-data'
 import { StaffAvatar } from '@/components/emo/StaffAvatar'
 
 export default function StorePage() {
@@ -7,42 +7,60 @@ export default function StorePage() {
   const staff = MOCK_STAFF
 
   return (
-    <main className="min-h-screen bg-[#1a2744]">
-      {/* Header */}
-      <div className="px-6 pt-10 pb-6 text-center">
-        <div className="w-16 h-16 bg-gradient-to-br from-[#d4a017] to-[#f5c842] rounded-2xl flex items-center justify-center mx-auto mb-3">
-          <span className="text-[#1a2744] font-bold text-xl">EMO</span>
-        </div>
-        <h1 className="text-white text-2xl font-bold">{store.name}</h1>
-        <p className="text-[#f5c842]/80 text-sm mt-1">スタッフを選んでチップを贈ろう</p>
-      </div>
+    <main style={{ minHeight: '100svh', background: '#FAFAF8', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px 40px' }}>
 
-      {/* Staff grid */}
-      <div className="px-6 pb-12">
-        <div className="grid grid-cols-2 gap-4">
-          {staff.map((s) => (
-            <Link
-              key={s.id}
-              href={`/s/${store.store_code}/staff/${s.id}`}
-              className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 flex flex-col items-center gap-3 hover:bg-white/20 transition-colors active:scale-95"
-            >
-              <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} size="md" />
-              <div className="text-center">
-                <p className="text-white font-bold text-lg">{s.nickname}</p>
-                {s.bio && (
-                  <p className="text-white/60 text-xs mt-1 leading-relaxed line-clamp-2">
-                    {s.bio}
-                  </p>
-                )}
-              </div>
-            </Link>
-          ))}
+      {/* Top area */}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 60, gap: 16 }}>
+        {/* Logo */}
+        <div style={{ width: 64, height: 64, borderRadius: 20, background: '#1C1814', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontFamily: 'var(--font-dm-serif), serif', fontSize: 24, color: '#FAFAF8', letterSpacing: '-1px', fontStyle: 'italic' }}>
+            emo
+          </span>
+        </div>
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p style={{ fontSize: 12, color: '#7A6F66', letterSpacing: '0.1em', fontFamily: 'var(--font-dm-sans)' }}>
+            CRAFT COCKTAIL BAR
+          </p>
+          <h1 style={{ fontFamily: 'var(--font-dm-serif), serif', fontSize: 28, color: '#1C1814', lineHeight: 1.2 }}>
+            {store.name}
+          </h1>
+          <p style={{ fontSize: 13, color: '#7A6F66', lineHeight: 1.6, fontFamily: 'var(--font-noto)' }}>
+            担当スタッフに感謝を届けましょう
+          </p>
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="text-center pb-8">
-        <p className="text-white/30 text-xs">Powered by EMO</p>
+      {/* Staff avatars preview */}
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {staff.map((s) => {
+          const visual = STAFF_VISUAL[s.id] ?? { emoji: undefined, color: '#E8C4A0' }
+          return (
+            <div key={s.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <StaffAvatar nickname={s.nickname} emoji={visual.emoji} color={visual.color} size={52} />
+              <span style={{ fontSize: 11, color: '#7A6F66', fontWeight: 500 }}>{s.nickname}</span>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* CTA */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 342 }}>
+        <Link
+          href={`/s/${store.store_code}/staff`}
+          style={{
+            display: 'block', width: '100%', padding: '16px',
+            background: '#1C1814', color: '#FAFAF8',
+            border: 'none', borderRadius: 14,
+            fontSize: 16, fontWeight: 600, textAlign: 'center',
+            fontFamily: 'var(--font-noto)', letterSpacing: '0.02em',
+            textDecoration: 'none',
+          }}
+        >
+          スタッフを選ぶ
+        </Link>
+        <p style={{ textAlign: 'center', fontSize: 11, color: '#7A6F66' }}>
+          アプリ不要 · 3タップで完了
+        </p>
       </div>
     </main>
   )

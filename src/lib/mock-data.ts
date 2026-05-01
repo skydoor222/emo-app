@@ -12,40 +12,47 @@ export const MOCK_STAFF: Staff[] = [
   {
     id: 'staff-001',
     store_id: 'store-001',
-    nickname: 'たかし',
+    nickname: 'Yuki',
     photo_url: null,
-    bio: '笑顔でお迎えします！',
-    email: 'takashi@example.com',
+    bio: 'バーテンダー',
+    email: 'yuki@example.com',
     created_at: '2024-01-01T00:00:00Z',
   },
   {
     id: 'staff-002',
     store_id: 'store-001',
-    nickname: 'えみ',
+    nickname: 'Hana',
     photo_url: null,
-    bio: 'カクテルが得意です✨',
-    email: 'emi@example.com',
+    bio: 'スタイリスト',
+    email: 'hana@example.com',
     created_at: '2024-01-01T00:00:00Z',
   },
   {
     id: 'staff-003',
     store_id: 'store-001',
-    nickname: 'けんじ',
+    nickname: 'Ren',
     photo_url: null,
-    bio: 'いつもありがとうございます！',
-    email: 'kenji@example.com',
+    bio: 'エステ',
+    email: 'ren@example.com',
     created_at: '2024-01-01T00:00:00Z',
   },
   {
     id: 'staff-004',
     store_id: 'store-001',
-    nickname: 'さくら',
+    nickname: 'Kai',
     photo_url: null,
-    bio: 'お気軽にお声がけください🌸',
-    email: 'sakura@example.com',
+    bio: 'ホテルスタッフ',
+    email: 'kai@example.com',
     created_at: '2024-01-01T00:00:00Z',
   },
 ]
+
+export const STAFF_VISUAL: Record<string, { emoji: string; color: string }> = {
+  'staff-001': { emoji: '🍸', color: '#E8C4A0' },
+  'staff-002': { emoji: '✂️', color: '#C4D4E8' },
+  'staff-003': { emoji: '🌿', color: '#C4E8D4' },
+  'staff-004': { emoji: '🏨', color: '#E8D4C4' },
+}
 
 export const MOCK_TIPS: Tip[] = [
   {

@@ -59,7 +59,7 @@ export default function AdminPage() {
             .sort((a, b) => b.tipTotal - a.tipTotal)
             .map((s) => (
               <div key={s.id} className="flex items-center gap-4 bg-[#1a2744]/5 rounded-2xl px-4 py-4">
-                <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} size="sm" />
+                <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} size={44} />
                 <div className="flex-1">
                   <p className="text-[#1a2744] font-bold">{s.nickname}</p>
                   <p className="text-[#1a2744]/50 text-xs">{s.tipCount}件のチップ</p>

@@ -47,7 +47,7 @@ export default function AdminStaffPage() {
         <div className="space-y-3 mb-4">
           {staffList.map((s) => (
             <div key={s.id} className="flex items-center gap-3 bg-[#1a2744]/5 rounded-2xl px-4 py-3">
-              <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} size="sm" />
+              <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} size={44} />
               <div className="flex-1">
                 <p className="text-[#1a2744] font-bold">{s.nickname}</p>
                 {s.email && <p className="text-[#1a2744]/40 text-xs">{s.email}</p>}

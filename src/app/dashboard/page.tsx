@@ -30,7 +30,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-4 mb-6">
-          <StaffAvatar nickname={staff.nickname} photoUrl={staff.photo_url} size="sm" />
+          <StaffAvatar nickname={staff.nickname} photoUrl={staff.photo_url} size={44} />
           <div>
             <p className="text-white font-bold text-xl">{staff.nickname}</p>
             <p className="text-white/50 text-sm">スタッフダッシュボード</p>

@@ -49,45 +49,48 @@
 }
 
 :root {
-  /* EMO brand colors: navy + gold */
-  --emo-navy: #1a2744;
-  --emo-gold: #d4a017;
-  --emo-gold-light: #f5c842;
-  --emo-gold-muted: #f5e6b0;
+  /* EMO design tokens — Warm Minimal theme */
+  --emo-bg: #FAFAF8;
+  --emo-surface: #FFFFFF;
+  --emo-surface-alt: #F5F0EB;
+  --emo-text: #1C1814;
+  --emo-text-sub: #7A6F66;
+  --emo-accent: oklch(62% 0.18 42);
+  --emo-accent-light: oklch(94% 0.06 42);
+  --emo-border: #E8E2DA;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  /* Primary = EMO gold */
-  --primary: oklch(0.72 0.15 85);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.95 0.05 85);
-  --accent-foreground: oklch(0.145 0 0);
+  --background: #FAFAF8;
+  --foreground: #1C1814;
+  --card: #FFFFFF;
+  --card-foreground: #1C1814;
+  --popover: #FFFFFF;
+  --popover-foreground: #1C1814;
+  --primary: #1C1814;
+  --primary-foreground: #FAFAF8;
+  --secondary: #F5F0EB;
+  --secondary-foreground: #1C1814;
+  --muted: #F5F0EB;
+  --muted-foreground: #7A6F66;
+  --accent: oklch(94% 0.06 42);
+  --accent-foreground: #1C1814;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.72 0.15 85);
-  --chart-1: oklch(0.72 0.15 85);
+  --border: #E8E2DA;
+  --input: #E8E2DA;
+  --ring: oklch(62% 0.18 42);
+  --chart-1: oklch(62% 0.18 42);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.72 0.15 85);
-  --sidebar-primary-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.72 0.15 85);
+  --radius: 0.875rem;
+  --sidebar: #FAFAF8;
+  --sidebar-foreground: #1C1814;
+  --sidebar-primary: #1C1814;
+  --sidebar-primary-foreground: #FAFAF8;
+  --sidebar-accent: #F5F0EB;
+  --sidebar-accent-foreground: #1C1814;
+  --sidebar-border: #E8E2DA;
+  --sidebar-ring: oklch(62% 0.18 42);
 }
 
 .dark {

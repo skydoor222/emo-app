@@ -1,35 +1,39 @@
 'use client'
 
-import { getInitials } from '@/lib/utils'
-
 type Props = {
   nickname: string
+  emoji?: string
+  color?: string
   photoUrl?: string | null
-  size?: 'sm' | 'md' | 'lg'
+  size?: number
 }
 
-const sizes = {
-  sm: 'w-12 h-12 text-lg',
-  md: 'w-20 h-20 text-2xl',
-  lg: 'w-28 h-28 text-4xl',
-}
+export function StaffAvatar({ nickname, emoji, color = '#E8C4A0', photoUrl, size = 56 }: Props) {
+  const style = {
+    width: size,
+    height: size,
+    borderRadius: '50%',
+    border: '2px solid #E8E2DA',
+    flexShrink: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: size * 0.4,
+    backgroundColor: color,
+    overflow: 'hidden' as const,
+  }
 
-export function StaffAvatar({ nickname, photoUrl, size = 'md' }: Props) {
   if (photoUrl) {
-    return (
-      <img
-        src={photoUrl}
-        alt={nickname}
-        className={`${sizes[size]} rounded-full object-cover`}
-      />
-    )
+    return <img src={photoUrl} alt={nickname} style={{ ...style, objectFit: 'cover' }} />
+  }
+
+  if (emoji) {
+    return <div style={style}>{emoji}</div>
   }
 
   return (
-    <div
-      className={`${sizes[size]} rounded-full bg-gradient-to-br from-[#d4a017] to-[#f5c842] flex items-center justify-center font-bold text-[#1a2744]`}
-    >
-      {getInitials(nickname)}
+    <div style={{ ...style, backgroundColor: color, color: '#1C1814', fontWeight: 700, fontSize: size * 0.38 }}>
+      {nickname.slice(0, 1)}
     </div>
   )
 }
