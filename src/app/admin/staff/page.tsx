@@ -22,6 +22,8 @@ export default function AdminStaffPage() {
       bio: null,
       email: '',
       created_at: new Date().toISOString(),
+      stripe_account_id: null,
+      stripe_onboarding_complete: false,
     }
     setStaffList((prev) => [...prev, newStaff])
     setNewNickname('')

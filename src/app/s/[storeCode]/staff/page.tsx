@@ -42,7 +42,7 @@ export default function StaffSelectPage() {
                 textDecoration: 'none',
               }}
             >
-              <StaffAvatar nickname={s.nickname} emoji={visual.emoji} color={visual.color} size={48} />
+              <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} emoji={visual.emoji} color={visual.color} size={48} />
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 16, fontWeight: 600, color: '#1C1814', fontFamily: 'var(--font-noto)' }}>{s.nickname}</p>
                 <p style={{ fontSize: 12, color: '#7A6F66', marginTop: 2 }}>{s.bio}</p>

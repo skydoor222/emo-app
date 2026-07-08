@@ -1,23 +1,16 @@
 'use client'
 
-import { useRouter, useParams, useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { MOCK_STAFF, MOCK_STORE, STAFF_VISUAL } from '@/lib/mock-data'
 import { StaffAvatar } from '@/components/emo/StaffAvatar'
 
-const METHODS = [
-  { id: 'apple', label: 'Apple Pay', icon: '🍎', bg: '#000', color: '#FFF' },
-  { id: 'google', label: 'Google Pay', icon: 'G', bg: '#FFF', color: '#1C1814' },
-  { id: 'card', label: 'クレジットカード', icon: '▤', bg: '#F5F0EB', color: '#1C1814' },
-]
-
 function PayContent() {
   const params = useParams()
   const searchParams = useSearchParams()
-  const router = useRouter()
-  const [payMethod, setPayMethod] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const storeCode = params.storeCode as string
   const staffId = params.staffId as string
@@ -28,12 +21,24 @@ function PayContent() {
   const store = MOCK_STORE
   const visual = STAFF_VISUAL[staff.id] ?? { emoji: undefined, color: '#E8C4A0' }
 
-  function handlePay(method: string) {
-    setPayMethod(method)
+  async function handlePay() {
     setLoading(true)
-    setTimeout(() => {
-      router.push(`/s/${storeCode}/done?nickname=${encodeURIComponent(staff.nickname)}&amount=${amount}&message=${encodeURIComponent(message)}`)
-    }, 1800)
+    setErrorMessage(null)
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ staffId, storeCode, amount, message }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        throw new Error(data.error ?? '決済セッションの作成に失敗しました')
+      }
+      window.location.href = data.url
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : '決済セッションの作成に失敗しました')
+      setLoading(false)
+    }
   }
 
   return (
@@ -53,7 +58,7 @@ function PayContent() {
       <div style={{ flex: 1, padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Summary card */}
         <div style={{ padding: '16px', background: '#F5F0EB', borderRadius: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
-          <StaffAvatar nickname={staff.nickname} emoji={visual.emoji} color={visual.color} size={44} />
+          <StaffAvatar nickname={staff.nickname} photoUrl={staff.photo_url} emoji={visual.emoji} color={visual.color} size={44} />
           <div style={{ flex: 1 }}>
             <p style={{ fontSize: 13, color: '#7A6F66' }}>送り先</p>
             <p style={{ fontSize: 16, fontWeight: 700, color: '#1C1814' }}>{staff.nickname}</p>
@@ -66,40 +71,32 @@ function PayContent() {
           </span>
         </div>
 
-        {/* Payment methods */}
-        <div>
-          <p style={{ fontSize: 12, color: '#7A6F66', marginBottom: 10, letterSpacing: '0.08em', fontFamily: 'var(--font-dm-sans)' }}>
-            支払い方法を選ぶ
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {METHODS.map((m) => (
-              <button key={m.id} onClick={() => handlePay(m.id)} disabled={loading} style={{
-                padding: '16px',
-                background: payMethod === m.id && loading ? '#F5F0EB' : '#FFFFFF',
-                border: `1.5px solid ${payMethod === m.id ? 'oklch(62% 0.18 42)' : '#E8E2DA'}`,
-                borderRadius: 14, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 14,
-                transition: 'all 0.15s ease',
-              }}>
-                <div style={{
-                  width: 38, height: 38, borderRadius: 10,
-                  background: m.bg, border: '1px solid #E8E2DA',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: m.id === 'apple' ? 18 : 16,
-                  color: m.color, fontWeight: 700,
-                }}>
-                  {m.icon}
-                </div>
-                <span style={{ fontSize: 15, fontWeight: 500, color: '#1C1814', fontFamily: 'var(--font-noto)' }}>
-                  {m.label}
-                </span>
-                {payMethod === m.id && loading && (
-                  <span style={{ marginLeft: 'auto', fontSize: 13, color: '#7A6F66' }}>処理中...</span>
-                )}
-              </button>
-            ))}
+        {errorMessage && (
+          <div style={{
+            padding: '12px 16px', background: '#FDECEC', border: '1px solid #F3C6C6',
+            borderRadius: 12, color: '#B3261E', fontSize: 13, lineHeight: 1.6,
+          }}>
+            {errorMessage}
           </div>
-        </div>
+        )}
+
+        <button
+          onClick={handlePay}
+          disabled={loading}
+          style={{
+            padding: '16px',
+            background: '#1C1814',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: 14,
+            cursor: loading ? 'default' : 'pointer',
+            fontSize: 16, fontWeight: 700,
+            fontFamily: 'var(--font-noto)',
+            opacity: loading ? 0.6 : 1,
+          }}
+        >
+          {loading ? '処理中...' : 'カード情報を入力してお支払い'}
+        </button>
 
         <p style={{ fontSize: 11, color: '#7A6F66', textAlign: 'center', lineHeight: 1.6 }}>
           決済はStripeにより保護されています。<br />

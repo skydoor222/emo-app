@@ -47,7 +47,7 @@ export default function StaffTipPage() {
             {staff.nickname} さんへ
           </h2>
         </div>
-        <StaffAvatar nickname={staff.nickname} emoji={visual.emoji} color={visual.color} size={38} />
+        <StaffAvatar nickname={staff.nickname} photoUrl={staff.photo_url} emoji={visual.emoji} color={visual.color} size={38} />
       </div>
 
       {/* Scrollable body */}

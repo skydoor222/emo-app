@@ -12,6 +12,8 @@ export default function ProfilePage() {
   const [nickname, setNickname] = useState(staff.nickname)
   const [bio, setBio] = useState(staff.bio ?? '')
   const [saving, setSaving] = useState(false)
+  const [connecting, setConnecting] = useState(false)
+  const [connectError, setConnectError] = useState<string | null>(null)
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault()
@@ -21,6 +23,26 @@ export default function ProfilePage() {
       setSaving(false)
       router.push('/dashboard')
     }, 800)
+  }
+
+  async function handleConnectStripe() {
+    setConnecting(true)
+    setConnectError(null)
+    try {
+      const res = await fetch('/api/stripe/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ staffId: staff.id }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.url) {
+        throw new Error(data.error ?? '連携リンクの発行に失敗しました')
+      }
+      window.location.href = data.url
+    } catch (err) {
+      setConnectError(err instanceof Error ? err.message : '連携リンクの発行に失敗しました')
+      setConnecting(false)
+    }
   }
 
   return (
@@ -90,6 +112,35 @@ export default function ProfilePage() {
             {saving ? '保存中…' : '保存する'}
           </button>
         </form>
+
+        {/* Stripe payout connection */}
+        <div className="mt-8 pt-6 border-t border-[#e8e0d0]">
+          <h2 className="text-[#1a2744] font-bold text-lg mb-1">チップの受け取り設定</h2>
+          <p className="text-[#1a2744]/50 text-sm mb-4">
+            Stripeと連携すると、お客様からのチップが直接あなたの口座に振り込まれます。
+          </p>
+
+          {staff.stripe_onboarding_complete ? (
+            <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-2xl px-4 py-3">
+              <span className="text-green-600 font-bold">✓</span>
+              <span className="text-green-700 text-sm font-medium">受け取り設定は完了しています</span>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleConnectStripe}
+                disabled={connecting}
+                className="w-full border-2 border-[#1a2744] text-[#1a2744] font-bold py-4 rounded-2xl disabled:opacity-60 hover:bg-[#1a2744]/5 transition-colors"
+              >
+                {connecting ? '連携リンクを発行中…' : 'Stripeで受け取り設定をする'}
+              </button>
+              {connectError && (
+                <p className="text-red-500 text-xs mt-2">{connectError}</p>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </main>
   )

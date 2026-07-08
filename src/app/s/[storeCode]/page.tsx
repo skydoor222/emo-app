@@ -36,7 +36,7 @@ export default function StorePage() {
           const visual = STAFF_VISUAL[s.id] ?? { emoji: undefined, color: '#E8C4A0' }
           return (
             <div key={s.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <StaffAvatar nickname={s.nickname} emoji={visual.emoji} color={visual.color} size={52} />
+              <StaffAvatar nickname={s.nickname} photoUrl={s.photo_url} emoji={visual.emoji} color={visual.color} size={52} />
               <span style={{ fontSize: 11, color: '#7A6F66', fontWeight: 500 }}>{s.nickname}</span>
             </div>
           )
